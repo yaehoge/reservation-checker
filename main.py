@@ -1,14 +1,18 @@
+import tempfile
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 
 url = "https://kawai-hifuka-cl.mdja.jp/index.php?del2=1"
 
+# 一時ディレクトリを作成して一意にする
+tmp_dir = tempfile.mkdtemp()
+
 options = Options()
 options.headless = True
 options.add_argument("--no-sandbox")
 options.add_argument("--disable-dev-shm-usage")
-options.add_argument("--user-data-dir=/tmp/chrome_user_data")  # ← 追加
+options.add_argument(f"--user-data-dir={tmp_dir}")  # ← ここだけでOK
 options.add_argument(
     "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
