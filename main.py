@@ -1,45 +1,25 @@
-import tempfile
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.common.by import By
+from playwright.sync_api import sync_playwright
 
 url = "https://kawai-hifuka-cl.mdja.jp/index.php?del2=1"
 
-# 一時ディレクトリを作成して一意にする
-tmp_dir = tempfile.mkdtemp()
+with sync_playwright() as p:
+    # Chromium ブラウザをヘッドレスで起動
+    browser = p.chromium.launch(headless=True)
+    context = browser.new_context()
+    page = context.new_page()
 
-options = Options()
-options.headless = True
-options.add_argument("--no-sandbox")
-options.add_argument("--disable-dev-shm-usage")
-options.add_argument(f"--user-data-dir={tmp_dir}")  # ← ここだけでOK
-options.add_argument(
-    "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/116.0.0.0 Safari/537.36"
-)
-options.add_argument("window-size=1920,1080")
+    # ページにアクセス
+    page.goto(url)
 
-# ここで本物のブラウザっぽくする
-options.add_argument(
-    "user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-    "AppleWebKit/537.36 (KHTML, like Gecko) "
-    "Chrome/116.0.0.0 Safari/537.36"
-)
-# もし必要なら、ウィンドウサイズも指定
-options.add_argument("window-size=1920,1080")
-
-driver = webdriver.Chrome(options=options)
-
-try:
-    driver.get(url)
-
+    # 「予約する」ボタンを探す
     try:
-        button = driver.find_element(By.ID, "ytime")
-        print("予約ボタン発見！")
-        print("リンク先:", button.get_attribute("href"))
-    except:
-        print("予約ボタンは見つかりませんでした")
+        button = page.query_selector("a#ytime")
+        if button:
+            print("予約ボタン発見！")
+            print("リンク先:", button.get_attribute("href"))
+        else:
+            print("予約ボタンは見つかりませんでした")
+    except Exception as e:
+        print("ボタン取得中にエラー:", e)
 
-finally:
-    driver.quit()
+    browser.close()
