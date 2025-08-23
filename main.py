@@ -10,7 +10,7 @@ session = requests.Session()
 # ページを取得
 response = session.get(url)
 response.raise_for_status()  # エラーなら例外
-
+print(response.text[:1000]) 
 # HTML解析
 soup = BeautifulSoup(response.text, "html.parser")
 
