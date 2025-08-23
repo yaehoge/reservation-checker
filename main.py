@@ -15,8 +15,7 @@ response.raise_for_status()  # エラーなら例外
 soup = BeautifulSoup(response.text, "html.parser")
 
 # 「予約する」ボタンを探す
-# ここでは <a>タグで class="btn" が付いている例を仮定
-button = soup.find("a", string="予約する")
+button = soup.find("a", id="ytime")
 if button:
     print("予約ボタン発見！")
     print("リンク先:", button.get("href"))
